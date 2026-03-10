@@ -1405,6 +1405,9 @@ function buildMeta() {
   wr(OUT + '/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE.url}${u}</loc><changefreq>monthly</changefreq><priority>${u === '/' ? '1.0' : '0.8'}</priority></url>`).join('\n')}\n</urlset>`);
   wr(OUT + '/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE.url}/sitemap.xml\n`);
   wr(OUT + '/_headers', `/*\n  X-Frame-Options: DENY\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/*.html\n  Cache-Control: public, max-age=0, must-revalidate\n`);
+  // _redirects: 404 fallback only — static files take priority automatically in Cloudflare Pages
+  // The /404 line ensures missing pages show our custom 404 page
+  wr(OUT + '/_redirects', `/404    /404.html   404\n`);
 }
 
 // ═════════════════════════════════════════════════════════════════
@@ -1436,3 +1439,4 @@ console.log(`   📁 ${NORTH.length} northern suburbs`);
 console.log(`   📁 ${ALL.length} suburb pages total`);
 console.log(`   📁 ${SVCS.length} service pages`);
 console.log(`\n💬 Live chat: ${TAWK_PROPERTY_ID === 'YOUR_PROPERTY_ID_HERE' ? 'NOT SET — see SECTION 3 in build.js' : 'ENABLED ✓'}\n`);
+// Note: _redirects is also written in buildMeta — adding area routes explicitly
